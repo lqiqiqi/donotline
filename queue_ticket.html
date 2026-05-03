@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>排队详情 - 美味不用等</title>
+<style>
+* { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f5f5f5;
+  color: #333;
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* 顶部导航栏 */
+.nav-header {
+  background: linear-gradient(to bottom, #fff5f0 0%, #f5f5f5 100%);
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: 17px;
+  font-weight: 600;
+  color: #000;
+  border-bottom: 1px solid #eee;
+}
+.nav-header .back-btn {
+  position: absolute;
+  left: 10px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.nav-header .back-icon {
+  width: 12px;
+  height: 12px;
+  border-left: 2px solid #333;
+  border-bottom: 2px solid #333;
+  transform: rotate(45deg);
+}
+.nav-header .right-btn {
+  position: absolute;
+  right: 15px;
+  font-size: 14px;
+  color: #666;
+}
+
+/* 主卡片 */
+.main-card {
+  background: #fff;
+  margin: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+/* 状态栏 */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  font-size: 14px;
+  color: #ff582c;
+  background: #fff9f6;
+}
+.status-bar.success { color: #52c41a; background: #f6ffed; }
+.status-bar.warning { color: #faad14; background: #fffbe6; }
+.status-bar img {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+}
+
+/* 排队号区域 */
+.queue-hero {
+  background: #fff;
+  padding: 30px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.queue-number-block {
+  font-size: 48px;
+  font-weight: bold;
+  color: #ff582c;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.queue-type {
+  font-size: 18px;
+  color: #666;
+  font-weight: normal;
+}
+.queue-status-text {
+  font-size: 15px;
+  color: #333;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.highlight-num {
+  color: #ff582c;
+  font-weight: bold;
+}
+
+/* 虚线分隔 */
+.ticket-seam {
+  height: 16px;
+  background: #fff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 12px;
+}
+.ticket-seam::before,
+.ticket-seam::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #f5f5f5;
+  border-radius: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.ticket-seam::before { left: -18px; }
+.ticket-seam::after { right: -18px; }
+.ticket-seam .dotted-line {
+  width: 100%;
+  height: 0;
+  border-bottom: 2px dotted #e0e0e0;
+}
+
+/* 信息区域 */
+.info-section {
+  background: #fff;
+  padding: 15px;
+}
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+.info-row:last-child {
+  border-bottom: none;
+}
+.info-label {
+  color: #999;
+  font-size: 14px;
+  min-width: 70px;
+}
+.info-value {
+  color: #333;
+  font-size: 14px;
+  flex: 1;
+  text-align: right;
+  font-weight: 500;
+}
+
+/* 店铺名行 */
+.shop-row {
+  display: flex;
+  align-items: center;
+  padding-bottom: 15px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #f5f5f5;
+}
+.shop-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.shop-name::after {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23999'%3E%3Cpath d='M9 18l6-6-6-6'/%3E%3C/svg%3E") no-repeat center;
+  background-size: contain;
+  margin-left: 4px;
+}
+
+/* 开关 */
+.switch-wrapper {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: #666;
+}
+.switch {
+  width: 44px;
+  height: 24px;
+  background: #ff582c;
+  border-radius: 24px;
+  position: relative;
+  margin-left: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.switch.off { background: #ccc; }
+.switch::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  top: 2px;
+  right: 2px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  transition: transform 0.3s;
+}
+.switch.off::after {
+  transform: translateX(-20px);
+}
+
+/* 提示文本 */
+.hint-box {
+  background: #f7f7f7;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+.hint-text {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.6;
+}
+.hint-text.warning {
+  color: #ff582c;
+}
+
+/* 按钮区域 */
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+.btn {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: 24px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+}
+.btn-cancel {
+  background: #fff;
+  color: #333;
+  border: 1px solid #ddd;
+}
+.btn-primary {
+  background: linear-gradient(to right, #ff7e42, #ff582c);
+  color: #fff;
+}
+
+/* 提前点餐 */
+.preorder-section {
+  background: #fff;
+  margin: 12px;
+  padding: 15px;
+  border-radius: 12px;
+}
+.preorder-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+}
+.preorder-title::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff582c'%3E%3Cpath d='M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z'/%3E%3C/svg%3E") no-repeat center;
+  background-size: contain;
+  margin-right: 6px;
+}
+
+/* 步骤 */
+.steps {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+.step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: -30%;
+  width: 60%;
+  height: 1px;
+  background: #ffe4dc;
+}
+.step-num {
+  width: 26px;
+  height: 26px;
+  line-height: 24px;
+  border: 1px solid #ffbcad;
+  border-radius: 50%;
+  color: #ff582c;
+  font-size: 13px;
+  margin: 0 auto 8px;
+  background: #fff;
+  position: relative;
+  z-index: 1;
+}
+.step-label {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 4px;
+}
+.step-desc {
+  font-size: 11px;
+  color: #999;
+}
+
+/* 商家说明 */
+.notice-section {
+  background: #fff;
+  margin: 12px;
+  padding: 15px;
+  border-radius: 12px;
+}
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+.notice-content {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.8;
+}
+
+/* 优惠 */
+.promo-section {
+  margin: 12px;
+}
+.promo-header {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #333;
+}
+.promo-card {
+  background: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.promo-info h4 {
+  margin: 0 0 6px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.promo-info p {
+  margin: 0;
+  font-size: 12px;
+  color: #999;
+}
+.promo-price {
+  color: #ff582c;
+  font-size: 16px;
+  font-weight: bold;
+}
+.promo-tag {
+  font-size: 11px;
+  border: 1px solid #ff582c;
+  padding: 1px 4px;
+  border-radius: 2px;
+  margin-left: 4px;
+  font-weight: normal;
+}
+.promo-btn {
+  background: #ff582c;
+  color: #fff;
+  padding: 6px 16px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* 底部 */
+.footer {
+  text-align: center;
+  padding: 20px;
+  color: #999;
+  font-size: 12px;
+}
+
+/* 编辑样式 */
+[contenteditable="true"] {
+  border-bottom: 1px dashed #ccc;
+  padding: 0 4px;
+  min-width: 30px;
+  display: inline-block;
+}
+[contenteditable="true"]:focus {
+  border-bottom-color: #ff582c;
+  background: #fff9f6;
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="nav-header">
+  <a href="#" class="back-btn" onclick="history.back(); return false;">
+    <div class="back-icon"></div>
+  </a>
+  排队详情
+  <div class="right-btn" onclick="clearStorage()">更多</div>
+</header>
+
+<!-- 状态栏 -->
+<div class="main-card">
+  <div class="status-bar success" id="statusBar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="statusText">已取号</span>
+  </div>
+
+  <!-- 排队号 -->
+  <div class="queue-hero">
+    <div class="queue-number-block">
+      <span class="queue-type" id="tableType" contenteditable="true">小桌</span>
+      <span id="queueNum" contenteditable="true">A29</span>
+    </div>
+    <div class="queue-status-text">
+      还需等待 <span class="highlight-num" id="remainNum" contenteditable="true">1</span> 桌，预计 <span class="highlight-num" id="waitTime" contenteditable="true">3</span> 分钟
+    </div>
+  </div>
+
+  <!-- 虚线 -->
+  <div class="ticket-seam">
+    <div class="dotted-line"></div>
+  </div>
+
+  <!-- 详细信息 -->
+  <div class="info-section">
+    <div class="shop-row">
+      <div class="shop-name" id="shopName" contenteditable="true">新宝餐厅(流塘店)</div>
+      <div class="switch-wrapper">
+        进度通知
+        <div class="switch" id="notifySwitch" onclick="toggleSwitch()"></div>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">取号时间</span>
+      <span class="info-value" id="ticketTime" contenteditable="true"></span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">已等待</span>
+      <span class="info-value"><span id="alreadyWait" contenteditable="true">35</span> 分钟</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">手机号码</span>
+      <span class="info-value" id="phoneNum" contenteditable="true">136****2206</span>
+    </div>
+
+    <div class="hint-box">
+      <div class="hint-text" id="noticeText" contenteditable="true">
+        如不能到店就餐，请及时取消排队，过号5次当月将无法使用取号功能，您本月已过号0次
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-cancel" onclick="clearStorage()">取消排队</button>
+      <button class="btn btn-primary" onclick="refreshQueue()">刷新排队</button>
+    </div>
+  </div>
+</div>
+
+<!-- 提前点餐 -->
+<div class="preorder-section">
+  <div class="preorder-title">提前点餐 边排队边点餐，落座上菜快</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-label">第一步</div>
+      <div class="step-desc">点击按钮<br>进点餐小程序</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-label">第二步</div>
+      <div class="step-desc">选择菜品<br>加入购物车</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-label">第三步</div>
+      <div class="step-desc">进店落座<br>扫码完成下单</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" style="width:100%">立即点餐</button>
+</div>
+
+<!-- 商家说明 -->
+<div class="notice-section">
+  <div class="section-title">商家说明</div>
+  <div class="notice-content" id="shopNotice" contenteditable="true">
+    1. 听到叫号请到迎宾台，过号不作废，延三桌安排【实际规则以门店线下说明为准】
+  </div>
+</div>
+
+<!-- 优惠 -->
+<div class="promo-section">
+  <div class="promo-header">本店代金券推荐</div>
+  <div class="promo-card">
+    <div class="promo-info">
+      <h4>100元代金券</h4>
+      <p>周一至周日全天可用 · 单次可用5张</p>
+      <div class="promo-price">
+        ¥95 <span class="promo-tag">9.5折</span>
+      </div>
+    </div>
+    <div class="promo-btn">抢购</div>
+  </div>
+</div>
+
+<div class="footer">
+  美味不用等 · 排队更省心
+</div>
+
+<script>
+// 格式化时间
+function formatTime(date) {
+  var month = ("0" + (date.getMonth() + 1)).slice(-2);
+  var day = ("0" + date.getDate()).slice(-2);
+  var hour = ("0" + date.getHours()).slice(-2);
+  var minute = ("0" + date.getMinutes()).slice(-2);
+  return date.getFullYear() + "-" + month + "-" + day + " " + hour + ":" + minute;
+}
+
+function formatShortTime(date) {
+  var hour = ("0" + date.getHours()).slice(-2);
+  var minute = ("0" + date.getMinutes()).slice(-2);
+  return hour + ":" + minute;
+}
+
+// 切换开关
+function toggleSwitch() {
+  var switchEl = document.getElementById('notifySwitch');
+  switchEl.classList.toggle('off');
+  localStorage.setItem('notifyOn', !switchEl.classList.contains('off'));
+}
+
+// 清除缓存
+function clearStorage() {
+  if (confirm('确定要取消排队并清除所有数据吗？')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// 刷新排队
+function refreshQueue() {
+  var remainNum = document.getElementById('remainNum');
+  var waitTime = document.getElementById('waitTime');
+  var currentRemain = parseInt(remainNum.innerText) || 0;
+
+  if (currentRemain > 0) {
+    remainNum.innerText = Math.max(0, currentRemain - 1);
+    waitTime.innerText = Math.max(1, parseInt(waitTime.innerText) - 2);
+    localStorage.setItem('remainNum', remainNum.innerText);
+    localStorage.setItem('waitTime', waitTime.innerText);
+  }
+}
+
+// 切换状态
+function changeStatus(status) {
+  var statusBar = document.getElementById('statusBar');
+  var statusText = document.getElementById('statusText');
+
+  statusBar.className = 'status-bar ' + status;
+  if (status === 'success') {
+    statusText.innerText = '已取号';
+  } else if (status === 'warning') {
+    statusText.innerText = '已过号';
+  }
+}
+
+// 可编辑字段列表
+var editableIds = ['shopName', 'tableType', 'queueNum', 'remainNum', 'waitTime',
+                   'ticketTime', 'alreadyWait', 'phoneNum', 'noticeText', 'shopNotice'];
+
+// 默认值
+var defaultValues = {
+  'shopName': '新宝餐厅(流塘店)',
+  'tableType': '小桌',
+  'queueNum': 'A29',
+  'remainNum': '1',
+  'waitTime': '3',
+  'alreadyWait': '35',
+  'phoneNum': '136****2206',
+  'noticeText': '如不能到店就餐，请及时取消排队，过号5次当月将无法使用取号功能，您本月已过号0次',
+  'shopNotice': '1. 听到叫号请到迎宾台，过号不作废，延三桌安排【实际规则以门店线下说明为准】'
+};
+
+// 页面加载
+window.onload = function() {
+  // 计算取号时间（当前时间 - 已等待分钟）
+  var now = new Date();
+  var waitMinutes = parseInt(localStorage.getItem('alreadyWait')) || defaultValues.alreadyWait;
+  var ticketDate = new Date(now.getTime() - waitMinutes * 60 * 1000);
+  defaultValues.ticketTime = formatTime(ticketDate);
+
+  // 初始化开关状态
+  var notifyOn = localStorage.getItem('notifyOn');
+  var switchEl = document.getElementById('notifySwitch');
+  if (notifyOn === 'false') {
+    switchEl.classList.add('off');
+  }
+
+  // 初始化所有可编辑字段
+  editableIds.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+
+    // 从localStorage读取或使用默认值
+    var stored = localStorage.getItem(id);
+    if (stored) {
+      el.innerText = stored;
+    } else if (defaultValues[id]) {
+      el.innerText = defaultValues[id];
+    }
+
+    // 监听编辑事件
+    el.addEventListener('blur', function() {
+      localStorage.setItem(id, el.innerText.trim());
+      console.log('saved:', id, el.innerText);
+    });
+  });
+};
+</script>
+
+</body>
+</html>

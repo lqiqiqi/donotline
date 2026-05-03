@@ -1,0 +1,741 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>排队详情 - 美味不用等</title>
+<style>
+* { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f5f5f5;
+  color: #333;
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* 顶部导航栏 - 与原链接一致 */
+.nav-header {
+  background: linear-gradient(to bottom, #fff5f0 0%, #f8f8f8 100%);
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: 17px;
+  font-weight: 600;
+  color: #000;
+  border-bottom: 1px solid #f0f0f0;
+}
+.nav-header .back-btn {
+  position: absolute;
+  left: 10px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.nav-header .back-icon {
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid #333;
+  border-bottom: 2px solid #333;
+  transform: rotate(45deg);
+}
+.nav-header .right-btn {
+  position: absolute;
+  right: 15px;
+  font-size: 20px;
+  color: #333;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+/* 主卡片 */
+.main-card {
+  background: #fff;
+  margin: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* 状态栏 */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  font-size: 15px;
+  color: #ff6b35;
+  background: #fff9f6;
+  font-weight: 500;
+}
+.status-bar.success { color: #52c41a; background: #f6ffed; }
+.status-bar.warning { color: #faad14; background: #fffbe6; }
+.status-bar svg {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+}
+
+/* 排队号区域 - 与原链接一致 */
+.queue-hero {
+  background: #fff;
+  padding: 30px 20px 25px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.queue-number-block {
+  font-size: 56px;
+  font-weight: bold;
+  color: #ff6b35;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.queue-type {
+  font-size: 20px;
+  color: #333;
+  font-weight: normal;
+}
+.queue-status-text {
+  font-size: 15px;
+  color: #333;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.highlight-num {
+  color: #ff6b35;
+  font-weight: bold;
+  font-size: 18px;
+  margin: 0 2px;
+}
+.arrow-down {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #666;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+/* 虚线分隔 - 与原链接一致 */
+.ticket-seam {
+  height: 20px;
+  background: #fff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ticket-seam::before,
+.ticket-seam::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #f5f5f5;
+  border-radius: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.ticket-seam::before { left: -5px; }
+.ticket-seam::after { right: -5px; }
+.ticket-seam .dotted-line {
+  width: 94%;
+  height: 0;
+  border-bottom: 1px dashed #e0e0e0;
+}
+
+/* 信息区域 */
+.info-section {
+  background: #fff;
+  padding: 15px;
+}
+
+/* 店铺名行 */
+.shop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 15px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.shop-name-wrapper {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+.shop-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+.forward-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  color: #999;
+}
+
+/* 开关 */
+.switch-wrapper {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: #666;
+}
+.switch {
+  width: 44px;
+  height: 24px;
+  background: #ff6b35;
+  border-radius: 12px;
+  position: relative;
+  margin-left: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.switch.off { background: #ccc; }
+.switch::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  top: 2px;
+  right: 2px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  transition: transform 0.3s;
+}
+.switch.off::after {
+  transform: translateX(-20px);
+}
+
+/* 信息行 */
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.info-row:last-child {
+  border-bottom: none;
+}
+.info-label {
+  color: #999;
+}
+.info-value {
+  color: #333;
+  font-weight: 500;
+}
+
+/* 提示文本 */
+.hint-box {
+  background: #f7f7f7;
+  padding: 12px;
+  border-radius: 6px;
+  margin-top: 15px;
+}
+.hint-text {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.6;
+}
+.hint-text.warning {
+  color: #ff6b35;
+}
+
+/* 按钮区域 */
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+.btn {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+}
+.btn-cancel {
+  background: #fff;
+  color: #333;
+  border: 1px solid #ddd;
+}
+.btn-primary {
+  background: linear-gradient(to right, #ff8a50, #ff6b35);
+  color: #fff;
+}
+
+/* 提前点餐 - 与原链接一致 */
+.preorder-section {
+  background: #fff;
+  margin: 10px;
+  padding: 15px;
+  border-radius: 8px;
+}
+.preorder-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.preorder-icon {
+  width: 18px;
+  height: 18px;
+  background: #ff6b35;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+}
+.preorder-icon svg {
+  width: 12px;
+  height: 12px;
+  fill: #fff;
+}
+.preorder-title {
+  font-size: 15px;
+  color: #ff6b35;
+  font-weight: 500;
+}
+.preorder-subtitle {
+  font-size: 13px;
+  color: #999;
+  margin-left: 8px;
+}
+
+/* 步骤 - 与原链接一致 */
+.steps {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 0 10px;
+}
+.step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: -25%;
+  width: 50%;
+  height: 1px;
+  background: #ffe4dc;
+}
+.step-num {
+  width: 24px;
+  height: 24px;
+  line-height: 22px;
+  border: 1px solid #ffbcad;
+  border-radius: 50%;
+  color: #ff6b35;
+  font-size: 12px;
+  margin: 0 auto 8px;
+  background: #fff;
+  position: relative;
+  z-index: 1;
+}
+.step-label {
+  font-size: 12px;
+  color: #d28c7b;
+  margin-bottom: 4px;
+}
+.step-desc {
+  font-size: 11px;
+  color: #999;
+  transform: scale(0.9);
+}
+
+.btn-order {
+  width: 100%;
+  background: linear-gradient(to right, #ff8a50, #ff6b35);
+  color: #fff;
+  border: none;
+  padding: 14px 0;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+}
+
+/* 商家说明 */
+.notice-section {
+  background: #fff;
+  margin: 10px;
+  padding: 15px;
+  border-radius: 8px;
+}
+.section-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12px;
+}
+.notice-content {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.8;
+}
+
+/* 优惠 - 与原链接一致 */
+.promo-section {
+  margin: 10px;
+}
+.promo-header {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 20px 10px 15px;
+  color: #222;
+}
+.promo-card {
+  background: #fff;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.promo-info h4 {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.promo-info p {
+  margin: 0;
+  font-size: 12px;
+  color: #999;
+}
+.promo-price {
+  color: #ff6b35;
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+.promo-tag {
+  font-size: 11px;
+  border: 1px solid #ff6b35;
+  padding: 0 3px;
+  border-radius: 2px;
+  margin-left: 4px;
+  font-weight: normal;
+}
+.promo-btn {
+  background: #ff6b35;
+  color: #fff;
+  padding: 6px 18px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 团购推荐 */
+.group-promo {
+  background: #fff5f0;
+  border: 1px solid #ffe4dc;
+  padding: 12px 15px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px;
+}
+.group-promo-text {
+  color: #ff6b35;
+  font-weight: bold;
+  font-size: 14px;
+}
+.group-promo-desc {
+  color: #999;
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+/* 可编辑区域样式 - 无下划线 */
+[contenteditable="true"] {
+  outline: none;
+  border: none;
+  background: transparent;
+}
+[contenteditable="true"]:focus {
+  outline: none;
+  background: rgba(255, 107, 53, 0.05);
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="nav-header">
+  <a href="../mw/index.html" class="back-btn">
+    <div class="back-icon"></div>
+  </a>
+  排队详情
+  <div class="right-btn">···</div>
+</header>
+
+<!-- 状态栏 -->
+<div class="main-card">
+  <div class="status-bar success" id="statusBar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="statusText">已取号</span>
+  </div>
+
+  <!-- 排队号 -->
+  <div class="queue-hero">
+    <div class="queue-number-block">
+      <span class="queue-type" id="tableType" contenteditable="true">小桌</span>
+      <span id="queueNum" contenteditable="true">A29</span>
+    </div>
+    <div class="queue-status-text">
+      还需等待 <span class="highlight-num" id="remainNum" contenteditable="true">1</span> 桌，预计 <span class="highlight-num" id="waitTime" contenteditable="true">3</span> 分钟
+      <span class="arrow-down"></span>
+    </div>
+  </div>
+
+  <!-- 虚线 -->
+  <div class="ticket-seam">
+    <div class="dotted-line"></div>
+  </div>
+
+  <!-- 详细信息 -->
+  <div class="info-section">
+    <div class="shop-row">
+      <div class="shop-name-wrapper">
+        <span class="shop-name" id="shopName" contenteditable="true">悦满楼·粤菜·点心(东方明珠大厦店)</span>
+        <svg class="forward-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </div>
+      <div class="switch-wrapper">
+        进度通知
+        <div class="switch" id="notifySwitch" onclick="toggleSwitch()"></div>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">取号时间</span>
+      <span class="info-value" id="ticketTime" contenteditable="true">12:22</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">已等待</span>
+      <span class="info-value"><span id="alreadyWait" contenteditable="true">35</span> 分钟</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">手机号码</span>
+      <span class="info-value" id="phoneNum" contenteditable="true">136****2206</span>
+    </div>
+
+    <div class="hint-box">
+      <div class="hint-text" id="noticeText" contenteditable="true">
+        如不能到店就餐，请及时取消排队，过号5次当月将无法使用取号功能，您本月已过号0次
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-cancel" onclick="clearStorage()">取消排队</button>
+      <button class="btn btn-primary" onclick="refreshQueue()">刷新排队</button>
+    </div>
+  </div>
+</div>
+
+<!-- 提前点餐 -->
+<div class="preorder-section">
+  <div class="preorder-header">
+    <div class="preorder-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+    </div>
+    <span class="preorder-title">提前点餐</span>
+    <span class="preorder-subtitle">边排队边点餐，落座上菜快</span>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-label">第一步</div>
+      <div class="step-desc">点击按钮<br>进点餐小程序</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-label">第二步</div>
+      <div class="step-desc">选择菜品<br>加入购物车</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-label">第三步</div>
+      <div class="step-desc">进店落座<br>扫码完成下单</div>
+    </div>
+  </div>
+  <button class="btn-order">立即点餐</button>
+</div>
+
+<!-- 商家说明 -->
+<div class="notice-section">
+  <div class="section-title">商家说明</div>
+  <div class="notice-content" id="shopNotice" contenteditable="true">
+    1. 听到叫号请到迎宾台，过号不作废，延三桌安排【实际规则以门店线下说明为准】
+  </div>
+</div>
+
+<!-- 优惠 -->
+<div class="promo-header">本店代金券推荐</div>
+<div class="promo-section">
+  <div class="promo-card">
+    <div class="promo-info">
+      <h4>100元代金券</h4>
+      <p>周一至周日全天可用 · 单次可用5张</p>
+      <div class="promo-price">
+        ¥95<span class="promo-tag">9.5折</span>
+      </div>
+    </div>
+    <div class="promo-btn">抢购</div>
+  </div>
+</div>
+
+<!-- 团购推荐 -->
+<div class="group-promo">
+  <div>
+    <span class="group-promo-text">排队专属优惠</span>
+    <span class="group-promo-desc">限本店套餐可用 · 领取后12小时内有效</span>
+  </div>
+  <div class="promo-btn">领取</div>
+</div>
+
+<script>
+// 格式化时间
+function formatTime(date) {
+  var month = ("0" + (date.getMonth() + 1)).slice(-2);
+  var day = ("0" + date.getDate()).slice(-2);
+  var hour = ("0" + date.getHours()).slice(-2);
+  var minute = ("0" + date.getMinutes()).slice(-2);
+  return date.getFullYear() + "-" + month + "-" + day + " " + hour + ":" + minute;
+}
+
+function formatShortTime(date) {
+  var hour = ("0" + date.getHours()).slice(-2);
+  var minute = ("0" + date.getMinutes()).slice(-2);
+  return hour + ":" + minute;
+}
+
+// 切换开关
+function toggleSwitch() {
+  var switchEl = document.getElementById('notifySwitch');
+  switchEl.classList.toggle('off');
+  localStorage.setItem('notifyOn', !switchEl.classList.contains('off'));
+}
+
+// 清除缓存
+function clearStorage() {
+  if (confirm('确定要取消排队并清除所有数据吗？')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// 刷新排队
+function refreshQueue() {
+  var remainNum = document.getElementById('remainNum');
+  var waitTime = document.getElementById('waitTime');
+  var currentRemain = parseInt(remainNum.innerText) || 0;
+
+  if (currentRemain > 0) {
+    remainNum.innerText = Math.max(0, currentRemain - 1);
+    waitTime.innerText = Math.max(1, parseInt(waitTime.innerText) - 2);
+    localStorage.setItem('remainNum', remainNum.innerText);
+    localStorage.setItem('waitTime', waitTime.innerText);
+  }
+}
+
+// 切换状态
+function changeStatus(status) {
+  var statusBar = document.getElementById('statusBar');
+  var statusText = document.getElementById('statusText');
+
+  statusBar.className = 'status-bar ' + status;
+  if (status === 'success') {
+    statusText.innerText = '已取号';
+  } else if (status === 'warning') {
+    statusText.innerText = '已过号';
+  }
+}
+
+// 可编辑字段列表
+var editableIds = ['shopName', 'tableType', 'queueNum', 'remainNum', 'waitTime',
+                   'ticketTime', 'alreadyWait', 'phoneNum', 'noticeText', 'shopNotice'];
+
+// 默认值
+var defaultValues = {
+  'shopName': '悦满楼·粤菜·点心(东方明珠大厦店)',
+  'tableType': '小桌',
+  'queueNum': 'A29',
+  'remainNum': '1',
+  'waitTime': '3',
+  'alreadyWait': '35',
+  'phoneNum': '136****2206',
+  'noticeText': '如不能到店就餐，请及时取消排队，过号5次当月将无法使用取号功能，您本月已过号0次',
+  'shopNotice': '1. 听到叫号请到迎宾台，过号不作废，延三桌安排【实际规则以门店线下说明为准】'
+};
+
+// 页面加载
+window.onload = function() {
+  // 计算取号时间（当前时间 - 已等待分钟）
+  var now = new Date();
+  var waitMinutes = parseInt(localStorage.getItem('alreadyWait')) || defaultValues.alreadyWait;
+  var ticketDate = new Date(now.getTime() - waitMinutes * 60 * 1000);
+  defaultValues.ticketTime = formatShortTime(ticketDate);
+
+  // 初始化开关状态
+  var notifyOn = localStorage.getItem('notifyOn');
+  var switchEl = document.getElementById('notifySwitch');
+  if (notifyOn === 'false') {
+    switchEl.classList.add('off');
+  }
+
+  // 初始化所有可编辑字段
+  editableIds.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+
+    // 从localStorage读取或使用默认值
+    var stored = localStorage.getItem(id);
+    if (stored) {
+      el.innerText = stored;
+    } else if (defaultValues[id]) {
+      el.innerText = defaultValues[id];
+    }
+
+    // 监听编辑事件 - 使用blur和input
+    el.addEventListener('blur', function() {
+      localStorage.setItem(id, el.innerText.trim());
+    });
+  });
+};
+</script>
+
+</body>
+</html>
