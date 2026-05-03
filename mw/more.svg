@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#333"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 30">
+  <!-- 左边三个点 - 左半部分(0-45)居中 -->
+  <circle cx="17" cy="15" r="3" fill="#333"/>
+  <circle cx="27" cy="15" r="3" fill="#333"/>
+  <circle cx="37" cy="15" r="3" fill="#333"/>
+  <!-- 分隔线 - 正中央 x=45 -->
+  <line x1="45" y1="8" x2="45" y2="22" stroke="#ddd" stroke-width="1"/>
+  <!-- 右边圆圈 - 右半部分(45-80)居中 -->
+  <circle cx="62" cy="15" r="7" fill="none" stroke="#333" stroke-width="2"/>
+  <circle cx="62" cy="15" r="2.5" fill="#333"/>
+</svg>

@@ -8,12 +8,11 @@
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { font-size: 16px; }
 body { font-family: Arial, Helvetica, sans-serif; background: #fff; }
-.header { display: flex; line-height: 44px; height: 44px; align-items: center; padding: 0 12px; border-bottom: 1px solid #f0f0f0; background: #fff; position: relative; }
-.header .left { position: absolute; left: 12px; width: 44px; height: 44px; display: flex; align-items: center; }
-.header .left a { display: flex; align-items: center; text-decoration: none; color: #333; }
-.header .icon { height: 20px; width: 20px; }
-.header .title { flex: 1; text-align: center; font-weight: 600; font-size: 17px; }
-.header .right { position: absolute; right: 12px; height: 44px; display: flex; align-items: center; }
+.header { display: flex; line-height: 43px; height: 43px; align-items: center; padding: 0 8px; border-bottom: 1px solid #f0f0f0; background: #fff; position: relative; }
+.header .left { width: 82px; }
+.header .icon { height: 18px; }
+.header .title { flex: 1; text-align: center; font-weight: 600; font-size: 18px; }
+.header .right { text-align: center; border: 1px solid #eeeeee; border-radius: 16px; height: 30px; width: 80px; display: flex; align-items: center; justify-content: space-evenly; }
 
 .status-box { display: flex; align-items: center; padding: 20px 16px; }
 .status-box img { width: 24px; height: 24px; margin-right: 8px; }
@@ -55,7 +54,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: #fff; }
   </div>
   <div class="title">号单详情</div>
   <div class="right">
-    <img src="./more.svg" class="icon">
+    <img src="./more.svg">
   </div>
 </div>
 
@@ -159,7 +158,42 @@ window.onload = function() {
     if (value) el.innerText = value;
     el.addEventListener('blur', function() {
       localStorage.setItem(id, el.innerText);
+      // 同步字段映射
+      if (id === 'name') {
+        localStorage.setItem('shopName', el.innerText);
+      } else if (id === 'num') {
+        localStorage.setItem('queueNum', el.innerText);
+      } else if (id === 'type') {
+        localStorage.setItem('tableType', el.innerText);
+      } else if (id === 'waitFor') {
+        localStorage.setItem('waitTime', el.innerText);
+      } else if (id === 'remainNum') {
+        // dz页面是数字，需要转换
+        var num = parseInt(el.innerText) || 0;
+        localStorage.setItem('remainNum', num);
+      } else if (id === 'alreadyWait') {
+        localStorage.setItem('alreadyWait', el.innerText);
+      } else if (id === 'getTicketTime') {
+        localStorage.setItem('ticketTime', el.innerText);
+      }
     });
+  });
+
+  // 监听其他页面修改（通过storage事件同步）
+  window.addEventListener('storage', function(e) {
+    // 字段映射
+    var idMap = {
+      'shopName': 'name',
+      'queueNum': 'num',
+      'tableType': 'type',
+      'waitTime': 'waitFor',
+      'ticketTime': 'getTicketTime'
+    };
+    var targetId = idMap[e.key] || e.key;
+    var el = document.getElementById(targetId);
+    if (el && e.newValue) {
+      el.innerText = e.newValue;
+    }
   });
 };
 </script>

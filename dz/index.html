@@ -729,10 +729,39 @@ window.onload = function() {
       el.innerText = defaultValues[id];
     }
 
-    // 监听编辑事件 - 使用blur和input
+    // 监听编辑事件 - 保存到localStorage
     el.addEventListener('blur', function() {
       localStorage.setItem(id, el.innerText.trim());
+      // 同步字段映射到 mw 页面
+      if (id === 'shopName') {
+        localStorage.setItem('name', el.innerText.trim());
+      } else if (id === 'queueNum') {
+        localStorage.setItem('num', el.innerText.trim());
+      } else if (id === 'tableType') {
+        localStorage.setItem('type', el.innerText.trim());
+      } else if (id === 'waitTime') {
+        localStorage.setItem('waitFor', el.innerText.trim());
+      } else if (id === 'ticketTime') {
+        localStorage.setItem('getTicketTime', el.innerText.trim());
+      }
     });
+  });
+
+  // 监听其他页面修改（通过storage事件同步）
+  window.addEventListener('storage', function(e) {
+    // 字段映射（mw -> dz）
+    var idMap = {
+      'name': 'shopName',
+      'num': 'queueNum',
+      'type': 'tableType',
+      'waitFor': 'waitTime',
+      'getTicketTime': 'ticketTime'
+    };
+    var targetId = idMap[e.key] || e.key;
+    var el = document.getElementById(targetId);
+    if (el && e.newValue) {
+      el.innerText = e.newValue;
+    }
   });
 };
 </script>
