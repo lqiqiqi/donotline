@@ -2,148 +2,166 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>美味不用等</title>
 <style>
-body{ font-family: Arial, Helvetica, sans-serif; }
-html,body{ font-size: 18px; }
-body,div,p{margin:0}
-.header{ display: flex; line-height: 43px; height: 43px; align-items: center; padding: 0 8px; border-bottom: 1px solid #fefefe; }
-.header .icon { height:18px; }
-.header .left { width:82px; }
-.header .right { text-align: center; border: 1px solid #eeeeee; border-radius: 16px; height: 30px; width: 80px; display: flex; align-items: center; justify-content: space-evenly; }
-.header .title { flex: 1; text-align: center; font-weight: 600; }
-.info-item { margin-bottom: 8px; }
-.info-title { color: #837a7a; width: 70px; display: inline-block; }
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { font-size: 16px; }
+body { font-family: Arial, Helvetica, sans-serif; background: #fff; }
+.header { display: flex; line-height: 44px; height: 44px; align-items: center; padding: 0 12px; border-bottom: 1px solid #f0f0f0; background: #fff; position: relative; }
+.header .left { position: absolute; left: 12px; width: 44px; height: 44px; display: flex; align-items: center; }
+.header .left a { display: flex; align-items: center; text-decoration: none; color: #333; }
+.header .icon { height: 20px; width: 20px; }
+.header .title { flex: 1; text-align: center; font-weight: 600; font-size: 17px; }
+.header .right { position: absolute; right: 12px; height: 44px; display: flex; align-items: center; }
+
+.status-box { display: flex; align-items: center; padding: 20px 16px; }
+.status-box img { width: 24px; height: 24px; margin-right: 8px; }
+.status-text { font-size: 16px; color: #333; }
+
+.warning-box { display: flex; align-items: center; padding: 12px 16px; background: #fff3f3; }
+.warning-box img { width: 16px; height: 16px; margin-right: 6px; }
+.warning-text { font-size: 14px; color: #666; line-height: 1.5; }
+
+.shop-row { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid #f0f0f0; }
+.shop-name { font-size: 18px; font-weight: 600; color: #333; display: flex; align-items: center; }
+.shop-name img { width: 16px; height: 16px; margin-left: 4px; }
+
+.info-section { padding: 16px; }
+.info-item { margin-bottom: 12px; font-size: 15px; display: flex; align-items: center; }
+.info-title { color: #837a7a; width: 75px; flex-shrink: 0; }
+.info-value { color: #333; flex: 1; }
+
+.queue-section { padding: 30px 16px; text-align: center; }
+.queue-num { font-size: 56px; font-weight: bold; color: #333; line-height: 1; }
+.queue-type { font-size: 14px; color: #666; margin-top: 8px; }
+
+.notice { padding: 16px; font-size: 14px; color: #666; text-align: center; line-height: 1.6; }
+
+.ad-section { padding: 0 16px 16px; }
+.ad-section img { width: 100%; border-radius: 8px; display: block; }
+
+.btn-section { padding: 16px; }
+.btn-cancel { width: 100%; height: 44px; line-height: 44px; text-align: center; background: #fff; border: 1px solid #ddd; border-radius: 22px; font-size: 16px; color: #333; cursor: pointer; }
+
+[contenteditable="true"] { outline: none; -webkit-user-modify: read-write-plaintext-only; }
 </style>
 </head>
 <body>
 
 <div class="header">
-<div class="left">
-<a href="../dz/index.html"><img class="icon" src="./back.svg"></a>
-</div>
-<div class="title">号单详情</div>
-<div class="right">
-<img class="icon" src="./more.svg">
-</div>
-</div>
-
-<div style="display:none;justify-content:center;align-items:center;padding:20px;" id="status2">
-<img src="./close.svg" style="height:24px;margin-right:8px;">
-<div>已取消</div>
+  <div class="left">
+    <a href="../dz/index.html"><img src="./back.svg" class="icon"></a>
+  </div>
+  <div class="title">号单详情</div>
+  <div class="right">
+    <img src="./more.svg" class="icon">
+  </div>
 </div>
 
-<div style="display:flex;justify-content:center;align-items:center;padding:20px;" id="status1">
-<img src="./success.svg" style="height:24px;margin-right:8px;">
-<div>已取号</div>
+<div class="status-box" id="status1">
+  <img src="./success.svg">
+  <span class="status-text">已取号</span>
 </div>
 
-<div style="display:flex;justify-content:center;align-items:center;padding:10px;background:#fff8f0;color:#ff6a00;font-size:14px;" id="expired">
-<img src="./warn.svg" style="height:16px;margin-right:8px;">
-<div>已过号</div>
+<div class="status-box" id="status2" style="display:none;">
+  <img src="./warn.svg">
+  <span class="status-text">已过号</span>
 </div>
 
-<div style="padding:10px 15px;font-size:14px;color:#666;background:#f5f5f5;">
-如不能到店就餐，请及时取消排队，过号5次当月将无法使用取号功能，您本月已过号0次
+<div class="warning-box">
+  <img src="./warn.svg">
+  <span class="warning-text">如不能到店就餐，请及时取消排队，过号5次当月将无法使用取号功能，您本月已过号0次</span>
 </div>
 
-<div style="padding:15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;">
-<div style="font-weight:600;" id="name" contenteditable="true">新宝餐厅(流塘店)</div>
-<img src="./forward.svg" style="height:18px;">
+<div class="shop-row">
+  <div class="shop-name">
+    <span id="name" contenteditable="true">新宝餐厅(流塘店)</span>
+    <img src="./forward.svg">
+  </div>
 </div>
 
-<div style="padding:15px;">
-<div class="info-item">
-<span class="info-title">取号时间</span>
-<span id="getTicketTime">2022-04-23 12:22:49</span>
-</div>
-<div class="info-item">
-<span class="info-title">还需等待</span>
-<span id="remainNum" contenteditable="true">1桌</span>
-</div>
-<div class="info-item">
-<span class="info-title">预估等待</span>
-<span id="waitFor" contenteditable="true">3分钟</span>
-</div>
-<div class="info-item">
-<span class="info-title">已等待</span>
-<span id="alreadyWait" contenteditable="true">30分钟</span>
-</div>
-</div>
-
-<div style="text-align:center;padding:20px;">
-<div style="font-size:48px;font-weight:bold;color:#ff6a00;" id="num" contenteditable="true">A29</div>
-<div style="color:#666;margin-top:10px;" id="type" contenteditable="true">小桌</div>
+<div class="info-section">
+  <div class="info-item">
+    <span class="info-title">取号时间</span>
+    <span class="info-value" id="getTicketTime">2022-04-23 12:22:49</span>
+  </div>
+  <div class="info-item">
+    <span class="info-title">还需等待</span>
+    <span class="info-value" id="remainNum" contenteditable="true">1桌</span>
+  </div>
+  <div class="info-item">
+    <span class="info-title">预估等待</span>
+    <span class="info-value" id="waitFor" contenteditable="true">3分钟</span>
+  </div>
+  <div class="info-item">
+    <span class="info-title">已等待</span>
+    <span class="info-value" id="alreadyWait" contenteditable="true">30分钟</span>
+  </div>
 </div>
 
-<div style="padding:15px;font-size:14px;color:#666;text-align:center;" id="qnotice">
-听到叫号请到迎宾台，过号不作废，延三桌安排【实际规则以门店线下说明为准】
+<div class="queue-section">
+  <div class="queue-num" id="num" contenteditable="true">A29</div>
+  <div class="queue-type" id="type" contenteditable="true">小桌</div>
 </div>
 
-<div style="padding:15px;text-align:center;">
-<img src="./ad.jpeg" style="width:100%;max-width:400px;">
+<div class="notice" id="qnotice" onclick="changeQNotice()">
+  听到叫号请到迎宾台，过号不作废，延三桌安排【实际规则以门店线下说明为准】
 </div>
 
-<div style="padding:20px;">
-<button style="width:100%;height:44px;border:1px solid #ff6a00;background:#fff;color:#ff6a00;border-radius:22px;font-size:16px;" onclick="changeStatus(true)">取消排队</button>
+<div class="ad-section">
+  <img src="./ad.jpeg">
+</div>
+
+<div class="btn-section">
+  <button class="btn-cancel" onclick="clearStorage()">取消排队</button>
 </div>
 
 <script>
 function getTime(offset) {
-var date = new Date(new Date().getTime()+offset);
-var month = zeroFill(date.getMonth() + 1);
-var day = zeroFill(date.getDate());
-var hour = zeroFill(date.getHours());
-var minute = zeroFill(date.getMinutes());
-var second = zeroFill(date.getSeconds());
-var curTime = date.getFullYear() + "-" + month + "-" + day + " " + hour + ":" + minute + ":" + second;
-return curTime;
+  var date = new Date(new Date().getTime() + offset);
+  var month = zeroFill(date.getMonth() + 1);
+  var day = zeroFill(date.getDate());
+  var hour = zeroFill(date.getHours());
+  var minute = zeroFill(date.getMinutes());
+  var second = zeroFill(date.getSeconds());
+  return date.getFullYear() + "-" + month + "-" + day + " " + hour + ":" + minute + ":" + second;
 }
-function zeroFill(i){
-if (i >= 0 && i <= 9) {
-return "0" + i;
-} else {
-return i;
-}
+function zeroFill(i) {
+  if (i >= 0 && i <= 9) return "0" + i;
+  return i;
 }
 function changeStatus(isExpired) {
-const expiredDom = document.getElementById('status2');
-const normalDom = document.getElementById('status1');
-expiredDom.style.display = isExpired ? 'flex' : 'none';
-normalDom.style.display = !isExpired ? 'flex' : 'none';
+  document.getElementById('status1').style.display = isExpired ? 'none' : 'flex';
+  document.getElementById('status2').style.display = isExpired ? 'flex' : 'none';
 }
 let qNoticeList = [
-'听到叫号请到迎宾台，过号不作废，延三桌安排【实际规则以门店线下说明为准】',
-'听到叫号请到门口迎宾台，过号作废，请重新取号【实际规则以门店线下说明为准】',
-]
+  '听到叫号请到迎宾台，过号不作废，延三桌安排【实际规则以门店线下说明为准】',
+  '听到叫号请到门口迎宾台，过号作废，请重新取号【实际规则以门店线下说明为准】'
+];
 function changeQNotice() {
-const qNoticeDom = document.getElementById('qnotice');
-let nowText = qNoticeDom.innerText;
-let index = qNoticeList.indexOf(nowText);
-qNoticeDom.innerText = qNoticeList[(index+1)%qNoticeList.length];
+  let nowText = document.getElementById('qnotice').innerText;
+  let index = qNoticeList.indexOf(nowText);
+  document.getElementById('qnotice').innerText = qNoticeList[(index + 1) % qNoticeList.length];
 }
-function clearStorage () {
-alert('清除缓存');
-localStorage.clear();
+function clearStorage() {
+  if (confirm('确定要取消排队吗？')) {
+    localStorage.clear();
+    alert('已清除缓存');
+  }
 }
-elementArr = []
-window.onload = () => {
-let getTicketTime = document.querySelector('#getTicketTime');
-getTicketTime.innerHTML = getTime(-35 * 60 * 1000);
-let ids = ['name', 'remainNum','waitFor','alreadyWait','num','type']
-for (let i = 0; i < ids.length; i++) {
-elementArr.push(document.getElementById(ids[i]))
-let value = localStorage.getItem(ids[i])
-if(value){
-elementArr[i].innerHTML = value
-console.log('set', ids[i], elementArr[i].innerHTML)
-}
-elementArr[i].addEventListener('input', () => {
-localStorage.setItem(ids[i], elementArr[i].innerHTML)
-console.log('save', ids[i], elementArr[i].innerHTML)
-})
-}
-}
+window.onload = function() {
+  document.getElementById('getTicketTime').innerText = getTime(-35 * 60 * 1000);
+  let ids = ['name', 'remainNum', 'waitFor', 'alreadyWait', 'num', 'type'];
+  ids.forEach(function(id) {
+    let el = document.getElementById(id);
+    let value = localStorage.getItem(id);
+    if (value) el.innerText = value;
+    el.addEventListener('blur', function() {
+      localStorage.setItem(id, el.innerText);
+    });
+  });
+};
 </script>
 
 </body>
