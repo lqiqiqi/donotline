@@ -84,7 +84,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: #fff; }
 <div class="info-section">
   <div class="info-item">
     <span class="info-title">取号时间</span>
-    <span class="info-value" id="getTicketTime">2022-04-23 12:22:49</span>
+    <span class="info-value" id="getTicketTime" contenteditable="true">2022-04-23 12:22:49</span>
   </div>
   <div class="info-item">
     <span class="info-title">还需等待</span>
@@ -151,8 +151,8 @@ function clearStorage() {
   }
 }
 window.onload = function() {
-  document.getElementById('getTicketTime').innerText = getTime(-35 * 60 * 1000);
-  let ids = ['name', 'remainNum', 'waitFor', 'alreadyWait', 'num', 'type'];
+  // 取号时间也加入缓存
+  let ids = ['name', 'getTicketTime', 'remainNum', 'waitFor', 'alreadyWait', 'num', 'type'];
   ids.forEach(function(id) {
     let el = document.getElementById(id);
     let value = localStorage.getItem(id);
